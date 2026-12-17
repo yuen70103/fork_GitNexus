@@ -96,6 +96,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "=== Report ==="
           cat drift-report.md
+          cat drift-report.md >> "$GITHUB_STEP_SUMMARY"
 
       # On PR runs, the script validates that it runs correctly. Blockers
       # are informational — the scheduled run opens a tracking issue.
@@ -109,7 +110,8 @@ jobs:
   upsert-issue:
     name: Upsert tracking issue
     needs: report
-    if: github.event_name == 'schedule'
+    # Forks get the same readiness check and report without mutating Issues.
+    if: github.event_name == 'schedule' && github.repository == 'abhigyanpatwari/GitNexus'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
